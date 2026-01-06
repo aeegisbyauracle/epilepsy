@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>αuracle – Next-Gen Seizure Detection</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- AOS for SensAir-style animations -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css"/>
+
+  <!-- Tailwind for layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+
+    section {
+      min-height: 100vh;
+    }
+
+    body {
+      background: #1C1530;
+      color: white;
+      font-family: "Inter", sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* NAVBAR */
+    .nav-link {
+      position: relative;
+      padding-bottom: 4px;
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: 0;
+      width: 0%;
+      height: 2px;
+      background: #C7A8FF;
+      transition: 0.3s ease;
+    }
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* SECTION */
+    section {
+      width: 100%;
+      min-height: 100vh;
+      padding: 14vh 2rem 10vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    /* HUGE HERO TITLE LIKE SENSAIR */
+    .hero-title {
+      font-size: clamp(5rem, 12vw, 12rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #E2D2FF, #C8A5FF, #9DDCFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 50px rgba(200, 165, 255, 0.6);
+    }
+
+    /* HERO SUBTITLE */
+    .hero-sub {
+      font-size: clamp(1.3rem, 2vw, 2rem);
+      letter-spacing: 0.25em;
+      max-width: 900px;
+      color: #F0E6FF;
+      margin-top: 1.5rem;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* MISSION TEXT */
+    .hero-mission {
+      margin-top: 2.5rem;
+      color: #E9D8FF;
+      font-size: clamp(1.1rem, 1.4vw, 1.7rem);
+      line-height: 1.8;
+      max-width: 950px;
+      text-align: center;
+    }
+
+    /* GLOWING PARALLAX BLOBS */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(192, 143, 255, 0.35), transparent 60%),
+        radial-gradient(circle at 80% 70%, rgba(160, 220, 255, 0.3), transparent 60%),
+        radial-gradient(circle at 50% 50%, rgba(110, 70, 200, 0.4), transparent 75%);
+      animation: float 14s ease-in-out infinite;
+      z-index: -2;
+    }
+    @keyframes float {
+      0%,100% { transform: translate(0,0); }
+      50% { transform: translate(3%, -3%); }
+    }
+
+    /* *** NEW: BRAIN NETWORK BACKGROUND LAYER *** */
+    #network-bg {
+      position: absolute;
+      inset: 0;
+      z-index: -1;          /* above hero-bg, below text */
+      pointer-events: none;
+    }
+
+    canvas#auracleNet {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0.7;
+    }
+    /* *** END NEW *** */
+
+    /* BRAINWAVE SVG */
+    .wave svg {
+      width: 100%;
+      height: 130px;
+    }
+    .wave-path {
+      stroke: url(#grad);
+      stroke-width: 3.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: draw 2s ease forwards, pulse 3s infinite ease-in-out 2s;
+      filter: drop-shadow(0 0 25px rgba(191, 130, 255, 0.9));
+    }
+    @keyframes draw {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: translateY(0); }
+      50% { opacity: 0.85; transform: translateY(-5px); }
+    }
+
+    /* CARD SHINE LIKE SENSAIR */
+    .frost-card {
+      background: rgba(150, 110, 220, 0.15);
+      border-radius: 18px;
+      padding: 2rem;
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(220, 190, 255, 0.3);
+      transition: 0.3s ease;
+    }
+    .frost-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 30px rgba(168, 122, 255, 0.35);
+    }
+
+    /* --- MAKE TEXT BIGGER LIKE SENSAIR --- */
+    .section-title {
+      font-size: 4.5rem !important;
+      font-weight: 800 !important;
+      margin-bottom: 3rem !important;
+    }
+
+    .section-description,
+    .about-text,
+    .card-description,
+    .prototype-text p,
+    .future-text p {
+      font-size: 1.4rem !important;
+      line-height: 1.9 !important;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .card-title {
+      font-size: 2rem !important;
+      font-weight: 700 !important;
+    }
+
+    .feature-card,
+    .about-card {
+      transform: scale(1.25) !important;
+      padding: 3rem 2.5rem !important;
+    }
+
+    .card-icon,
+    .about-icon {
+      width: 120px !important;
+      height: 120px !important;
+      font-size: 3rem !important;
+    }
+
+    .team-name {
+      font-size: 1.8rem !important;
+    }
+
+    .team-role {
+      font-size: 1.3rem !important;
+    }
+
+    section:not(.hero) {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    body {
+      font-size: 18px;
+    }
+
+    .section-title {
+      font-size: clamp(3rem, 4vw, 4.8rem);
+      margin-bottom: 3rem;
+    }
+
+    section:not(.hero) > p,
+    .section-intro {
+      font-size: clamp(1.2rem, 1.4vw, 1.6rem);
+      line-height: 1.8;
+      max-width: 60rem;
+      margin: 0 auto 3rem auto;
+    }
+
+    .feature-card h3,
+    .about-card h3,
+    .problem-card-title {
+      font-size: 1.5rem;
+    }
+
+    .feature-card p,
+    .about-card p,
+    .problem-card-text {
+      font-size: 1.15rem;
+      line-height: 1.8;
+    }
+
+    @media (min-width: 1440px) {
+      .section-title {
+        font-size: 5rem;
+      }
+
+      section:not(.hero) > p,
+      .section-intro {
+        font-size: 1.6rem;
+      }
+
+      .feature-card h3,
+      .about-card h3,
+      .problem-card-title {
+        font-size: 1.7rem;
+      }
+
+      .feature-card p,
+      .about-card p,
+      .problem-card-text {
+        font-size: 1.25rem;
+      }
+    }
+
+    /* --- SECTION COLOUR THEMES --- */
+    #about {
+      background: radial-gradient(circle at top, #2a1e4b 0%, #170f2b 60%, #0e081a 100%);
+    }
+
+    #problem {
+      background: linear-gradient(135deg, #1e1438 0%, #120b24 100%);
+    }
+
+    #how-it-works {
+      background: linear-gradient(160deg, #241a3f 0%, #151024 100%);
+    }
+
+    #prototype {
+      background: linear-gradient(145deg, #2b2347 0%, #171025 100%);
+    }
+
+    #team {
+      background: linear-gradient(180deg, #211735 0%, #120b22 100%);
+    }
+
+    #future {
+      background: linear-gradient(140deg, #261a3b 0%, #0f081b 100%);
+    }
+
+     
+
+  </style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================ -->
+<header class="fixed top-0 left-0 w-full z-50 backdrop-blur-xl bg-black/20">
+  <div class="max-w-7xl mx-auto px-10 py-5 flex justify-between items-center text-white">
+    <h1 class="text-2xl tracking-widest font-bold">αuracle</h1>
+
+    <nav class="space-x-10 text-sm uppercase">
+      <a href="#about" class="nav-link">About</a>
+      <a href="#works" class="nav-link">How It Works</a>
+      <a href="#prototype" class="nav-link">Prototype</a>
+      <a href="#team" class="nav-link">Team</a>
+      <a href="#future" class="nav-link">Future</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============================================================= -->
+<!-- ========================== HERO ============================= -->
+<!-- ============================================================= -->
+
+<section class="relative flex flex-col items-center text-center justify-center pt-32 hero">
+  <div class="hero-bg"></div>
+
+  <!-- NEW network layer -->
+  <div id="network-bg"></div>
+
+  <h1 class="hero-title" data-aos="fade-up">αuracle</h1>
+
+  <p class="hero-sub" data-aos="fade-up" data-aos-delay="150">
+    NON-INVASIVE CLOSED-LOOP EEG DEVICE FOR SEIZURE DETECTION & MANAGEMENT
+  </p>
+
+  <p class="hero-mission" data-aos="fade-up" data-aos-delay="300">
+   We believe no one’s potential should be limited by neurological uncertainty. Our mission is to turn that belief into technology that protects, empowers, and restores independence without discriminating through cost, availability, or geography. By combining clinical-grade EEG, AI-powered seizure prediction, and personalised closed-loop interventions in an affordable, wearable form, we aim to give individuals with epilepsy and their caregivers peace of mind, safety, and freedom to live life without fear.
+  </p>
+
+  <!-- Brainwave Line -->
+  <div class="wave mt-14" data-aos="fade-up" data-aos-delay="450">
+    <svg viewBox="0 0 800 110" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="grad" x1="0%" x2="100%">
+          <stop offset="0%" stop-color="#E2D2FF"/>
+          <stop offset="50%" stop-color="#C8A5FF"/>
+          <stop offset="100%" stop-color="#9DDCFF"/>
+        </linearGradient>
+      </defs>
+      <path class="wave-path"
+        d="
+          M0,60 
+          C60,20 120,100 180,60
+          S300,20 360,60 
+          S480,100 540,60
+          S660,20 720,60
+          S780,100 820,60
+        "
+      />
+    </svg>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- ========================= ABOUT ============================= -->
+<!-- ============================================================= -->
+
+<section id="about">
+  <div class="max-w-5xl mx-auto text-center">
+    <h2 class="text-6xl font-bold mb-12" data-aos="fade-up">Why αuracle Matters</h2>
+
+    <p class="text-xl text-purple-200 leading-relaxed mb-12" data-aos="fade-up" data-aos-delay="200">
+Epileptic seizures strike unpredictably. Millions of individuals and families live with uncertainty, limited warning signs, and incomplete clinical data. αuracle addresses this by providing real-time monitoring, pattern recognition, and adaptive support through a comfortable, non-invasive wearable. Nearly 80% of people with epilepsy live in low- and middle-income countries (LMICs), and in low-income settings the treatment gap is estimated at roughly 75%, meaning the majority of those who need care remain untreated. As part of our corporate social responsibility, αuracle is committed to improving access for low-income patients through affordability-focused pathways and formal partnerships with established healthcare institutions and mission-aligned organizations, ensuring that essential seizure-safety support is not limited by income or geography.    </p>
+
+    <div class="grid md:grid-cols-3 gap-10 mt-10">
+      <div class="frost-card" data-aos="fade-up">
+        <h3 class="text-2xl mb-3 font-semibold">Goal</h3>
+        <p>Provide early warnings and actionable insights to reduce uncertainty and increase safety.</p>
+      </div>
+
+      <div class="frost-card" data-aos="fade-up" data-aos-delay="150">
+        <h3 class="text-2xl mb-3 font-semibold">Data-Driven</h3>
+        <p>EEG + machine learning identifies personalized seizure risk patterns invisible to the eye.</p>
+      </div>
+
+      <div class="frost-card" data-aos="fade-up" data-aos-delay="300">
+        <h3 class="text-2xl mb-3 font-semibold">Human Impact</h3>
+        <p>A safer, more informed daily life for individuals with epilepsy, families, and clinicians.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- ===================== HOW IT WORKS ========================== -->
+<!-- ============================================================= -->
+
+<section id="works">
+  <div class="max-w-6xl mx-auto">
+    <h2 class="text-6xl font-bold text-center mb-20" data-aos="fade-up">
+      How αuracle Works
+    </h2>
+
+    <div class="grid md:grid-cols-3 gap-12">
+      
+      <div class="frost-card text-center" data-aos="fade-up">
+        <h3 class="text-2xl mb-4">Detect</h3>
+        <p>Auracle’s wearable EEG sensor continuously monitors brain activity, capturing real-time electrical signals to detect subtle changes that may indicate an incoming seizure.</p>
+      </div>
+
+      <div class="frost-card text-center" data-aos="fade-up" data-aos-delay="150">
+        <h3 class="text-2xl mb-4">Predict & Personalize</h3>
+        <p>Our AI model analyzes EEG data, identifies pre-ictal patterns, and predicts seizures before they occur. The system learns each user’s unique brain patterns, adapting stimulation parameters over time for maximum efficacy.</p>
+      </div>
+
+      <div class="frost-card text-center" data-aos="fade-up" data-aos-delay="300">
+        <h3 class="text-2xl mb-4">Act</h3>
+        <p>When a seizure is predicted, Auracle delivers targeted, electrical stimulation via tDCS. This early, precise intervention aims to counteract neuronal hyperexcitability, delay, weaken, or even prevent seizure onset- all without invasive surgery.  </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- ========================= PROTOTYPE ========================= -->
+<!-- ============================================================= -->
+
+<section id="prototype">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+    
+    <div data-aos="fade-right" class="frost-card h-[400px] flex items-center justify-center overflow-hidden">
+  <video
+    class="w-full h-full object-cover rounded-xl"
+    src="./prototype.mp4"
+
+    controls
+    playsinline
+  >
+    <source src="prototype-demo.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+</div>
+
+
+    <div data-aos="fade-left">
+      <h2 class="text-5xl font-bold mb-6">Our Prototype</h2>
+      <p class="text-lg text-purple-200 mb-4">
+      Auracle combines a clinical-grade EEG cap with a wearable WU-VNS patch for targeted, non-invasive neurostimulation. The EEG cap continuously monitors brain activity, while our AI model detects pre-ictal patterns, predicting seizures before they occur. When a potential seizure is detected, the AI triggers the tDCS delivering precise stimulation to reduce neuronal excitability and prevent seizure onset.
+
+
+      <p class="text-lg text-purple-200 mb-4">
+      The Auracle app acts as the user interface and control hub, providing real-time alerts, personalized stimulation settings, seizure logs, and data insights. Together, the cap, patch, and app create a fully integrated, wearable closed-loop system that is safe, personalized, and designed for everyday use.
+      </p>
+      <p class="text-lg text-purple-200">
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- ============================ TEAM =========================== -->
+<!-- ============================================================= -->
+
+<<section id="team">
+  <div class="max-w-6xl mx-auto">
+    <h2 class="text-6xl font-bold text-center mb-16" data-aos="fade-up">
+      Meet The Team
+    </h2>
+
+    <div class="grid md:grid-cols-3 gap-12 text-center">
+
+      <!-- Anshu -->
+      <div class="frost-card" data-aos="fade-up">
+        <h3 class="text-2xl font-bold mb-4">Anshu Revuru</h3>
+
+        <img 
+          src="anshu.jpg" 
+          alt="Anshu Revuru"
+          class="w-32 h-32 mx-auto rounded-full object-cover mb-4 border border-purple-300/40"
+        />
+
+        <p class="text-purple-200">
+          Trained and benchmarked the AI model, developed AI proof-of-concept, app, and website.
+        </p>
+      </div>
+
+      <!-- Ameyaa -->
+      <div class="frost-card" data-aos="fade-up" data-aos-delay="100">
+        <h3 class="text-2xl font-bold mb-4">Ameyaa Seerapu</h3>
+
+        <img 
+          src="ameyaa.jpg" 
+          alt="Ameyaa Seerapu"
+          class="w-32 h-32 mx-auto rounded-full object-cover mb-4 border border-purple-300/40"
+        />
+
+        <p class="text-purple-200">
+          Team lead and oversees the seizure detection and neurostimulation systems.
+        </p>
+      </div>
+
+      <!-- Venice -->
+      <div class="frost-card" data-aos="fade-up" data-aos-delay="200">
+        <h3 class="text-2xl font-bold mb-4">Venice Liew</h3>
+
+        <img 
+          src="venice.jpg" 
+          alt="Venice Liew"
+          class="w-32 h-32 mx-auto rounded-full object-cover mb-4 border border-purple-300/40"
+        />
+
+        <p class="text-purple-200">
+          Designed the user interface and visual identity for Auracle.
+        </p>
+      </div>
+
+      <!-- Centered second row -->
+      <div class="md:col-span-3 flex justify-center gap-12">
+
+        <!-- Myla -->
+        <div class="frost-card max-w-sm" data-aos="fade-up" data-aos-delay="300">
+          <h3 class="text-2xl font-bold mb-4">Myla Ng</h3>
+
+          <img 
+            src="myla.jpg" 
+      
+            class="w-32 h-32 mx-auto rounded-full object-cover mb-4 border border-purple-300/40"
+          />
+
+          <p class="text-purple-200">
+            Handles market research, dataset gathering, and the business model.
+          </p>
+        </div>
+
+        <!-- Mikayla -->
+        <div class="frost-card max-w-sm" data-aos="fade-up" data-aos-delay="400">
+          <h3 class="text-2xl font-bold mb-4">Mikayla Young</h3>
+
+          <img 
+            src="mikayla.jpg" 
+            class="w-32 h-32 mx-auto rounded-full object-cover mb-4 border border-purple-300/40"
+          />
+
+          <p class="text-purple-200">
+            In charge of EEG hardware research and prototyping.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- ====================== FUTURE PLANS ========================= -->
+<!-- ============================================================= -->
+
+<section id="future">
+  <div class="max-w-5xl mx-auto text-center">
+    <h2 class="text-6xl font-bold mb-16" data-aos="fade-up">Future Plans</h2>
+
+    <div class="grid md:grid-cols-2 gap-10">
+
+      <div class="frost-card" data-aos="fade-up">
+        <h3 class="text-2xl font-bold mb-2">Enhanced Prediction</h3>
+        <p>Improve prediction performance by validating Aeegis on large, real-world hospital EEG data in India and refining the model across diverse patient profiles. This reduces bias, increases generalisability, and supports personalised risk calibration using clinically verified seizure labels.</p>
+      </div>
+
+      <div class="frost-card" data-aos="fade-up" data-aos-delay="100">
+        <h3 class="text-2xl font-bold mb-2">Market Rollout</h3>
+        <p>Launch in India first, where the unmet need for lower-cost epilepsy solutions is substantial, including a large rural treatment gap. Following clinical validation and demonstrated economic value in hospitals, expand into Southeast Asia and Singapore, and subsequently into high-income markets.</p>
+      </div>
+
+      <div class="frost-card" data-aos="fade-up" data-aos-delay="200">
+        <h3 class="text-2xl font-bold mb-2">Clinical Partnerships</h3>
+        <p>Partner with hospitals and specialist clinicians to enable structured data collection, deployment, and outcomes tracking. These collaborations will generate credible clinical evidence and support adoption through established procurement and care pathways.</p>
+      </div>
+
+      <div class="frost-card" data-aos="fade-up" data-aos-delay="300">
+        <h3 class="text-2xl font-bold mb-2">Mobile Ecosystem</h3>
+        <p>Develop a dependable mobile platform for real-time monitoring, risk alerts, caregiver communication, and adherence support. We are focusing on developing a user-friendly app that prioritises accuracy and reliability through delivering patients alerts and data to manage seizures.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="py-10 text-center text-purple-300">
+  Copyright © 2025 αuracle. All rights reserved.
+</footer>
+
+<!-- AOS Script -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({
+    duration: 900,
+    once: true
+  });
+</script>
+
+<!-- Brain network animation script -->
+<script>
+  class NetworkAnimation {
+    constructor() {
+      const container = document.getElementById("network-bg");
+      this.canvas = document.createElement("canvas");
+      this.canvas.id = "auracleNet";
+      container.appendChild(this.canvas);
+
+      this.ctx = this.canvas.getContext("2d");
+      this.points = [];
+
+      this.resize();
+      window.addEventListener("resize", () => this.onResize());
+
+      this.initPoints();
+      this.animate();
+    }
+
+    onResize() {
+      this.resize();
+      this.points = [];
+      this.initPoints();
+    }
+
+    resize() {
+      this.canvas.width = window.innerWidth;
+      this.canvas.height = window.innerHeight;
+    }
+
+    initPoints() {
+      const count = window.innerWidth < 700 ? 45 : 90;
+      for (let i = 0; i < count; i++) {
+        this.points.push({
+          x: Math.random() * this.canvas.width,
+          y: Math.random() * this.canvas.height,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35
+        });
+      }
+    }
+
+    update() {
+      for (const p of this.points) {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > this.canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > this.canvas.height) p.vy *= -1;
+      }
+    }
+
+    drawNodes() {
+      for (const p of this.points) {
+        this.ctx.beginPath();
+        this.ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+        this.ctx.fillStyle = "rgba(236, 233, 254, 0.9)";
+        this.ctx.fill();
+      }
+    }
+
+    drawLines() {
+      const maxDist = 160;
+      for (let i = 0; i < this.points.length; i++) {
+        for (let j = i + 1; j < this.points.length; j++) {
+          const dx = this.points[i].x - this.points[j].x;
+          const dy = this.points[i].y - this.points[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < maxDist) {
+            const alpha = 1 - dist / maxDist;
+            this.ctx.strokeStyle = `rgba(192, 132, 252, ${alpha})`;
+            this.ctx.lineWidth = 1;
+            this.ctx.beginPath();
+            this.ctx.moveTo(this.points[i].x, this.points[i].y);
+            this.ctx.lineTo(this.points[j].x, this.points[j].y);
+            this.ctx.stroke();
+          }
+        }
+      }
+    }
+
+    animate() {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.update();
+      this.drawLines();
+      this.drawNodes();
+      requestAnimationFrame(() => this.animate());
+    }
+  }
+
+  // start animation once page is ready
+  window.addEventListener("load", () => {
+    new NetworkAnimation();
+  });
+</script>
+
+</body>
+</html>
